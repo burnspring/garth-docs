@@ -9,8 +9,8 @@ cluster.
 
 ## Caddy
 
-`deploy/caddy/garth.caddy` in the source is a starting point. With your own
-name in place of `garth.example.com`:
+A site block like this one is enough. Put your own name in place of
+`garth.example.com`:
 
 ```text
 garth.example.com {
@@ -35,12 +35,18 @@ Caddy proxies the session WebSocket as it is and keeps the `Host` header.
 ### Basic auth during a trial
 
 While Garth runs with [development sign-in](../../identity/single-sign-on/#development-sign-in),
-anyone who reaches the page signs in as anyone. The shipped file puts
-`basic_auth` in front for that reason (make the hash with
-`caddy hash-password`). If you keep basic auth, leave these two paths outside
-it — Toft fetches them, and neither holds a secret:
+anyone who reaches the page signs in as anyone. Put `basic_auth` in front for
+that time (`caddy hash-password` makes the hash that replaces
+`BASIC_AUTH_HASH`), and leave these two paths outside it — Toft fetches them,
+and neither holds a secret. The whole site block then reads:
 
 ```text
+garth.example.com {
+	encode zstd gzip
+	log {
+		output file /var/log/caddy/garth.log
+		format json
+	}
 	@issuer path /.well-known/openid-configuration /oauth/jwks.json
 	handle @issuer {
 		reverse_proxy 127.0.0.1:8090
@@ -51,6 +57,7 @@ it — Toft fetches them, and neither holds a secret:
 		}
 		reverse_proxy 127.0.0.1:8090
 	}
+}
 ```
 
 Remove basic auth once single sign-on is on.
